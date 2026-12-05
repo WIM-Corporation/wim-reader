@@ -74,7 +74,7 @@ def outside_chars(body: str) -> int:
 
 
 def main() -> None:
-    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
     out = Path(sys.argv[1]).resolve()
     build = out / "_build"
@@ -101,7 +101,7 @@ def main() -> None:
 
     def stat(pg: dict) -> str:
         b = pg["body"]
-        nsvg, nimg = len(re.findall(r"<svg\b", b)), len(re.findall(r"<img\b", b))
+        nsvg, nimg = len(re.findall(r"<svg\b", b)), len(re.findall(r"<img\b", b)) + len(re.findall(r"<video\b|<iframe\b", b))
         ch = outside_chars(b)
         return f'{pg["n"]:02d} {pg["stem"][3:]:<28} svg {nsvg:>3} img {nimg:>2}  그림 밖 글자 {ch:>6}  그림당 {ch // max(1, nsvg + nimg):>5}'
 
@@ -167,7 +167,7 @@ def main() -> None:
     (out / "00_index_local.html").write_text(shell(title, "\n".join(idx), css, key), encoding="utf-8")
 
     # 한 장: 전 장을 한 HTML에 모으고 왼쪽에 접이식 목차를 둔다.
-    # 탭 금지: 리더가 스크롤 깊이로 읽음을 판정하므로 내용을 숨기면 진행도가 틀어진다.
+    # 탭 금지(11-02): 리더가 스크롤 깊이로 읽음을 판정하므로 내용을 숨기면 진행도가 틀어진다.
     if cfg.get("tabs"):
         print('  ! pack.json "tabs"는 지원하지 않는다. 무시하고 한 줄로 이어 붙인다.')
     side = [f'<nav class="side"><a class="home" href="#top">{title}</a>']

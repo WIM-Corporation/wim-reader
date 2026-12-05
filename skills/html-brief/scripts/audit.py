@@ -31,7 +31,7 @@ def sections(s: str):
     for p in parts:
         hd = plain(re.search(r"<h2\b.*?</h2>", p, re.S).group(0))[:28]
         svgs = [x for x in re.findall(r"<svg\b.*?</svg>", p, re.S) if 'width="0"' not in x[:80]]
-        nimg = len(re.findall(r"<img\b", p))
+        nimg = len(re.findall(r"<img\b", p)) + len(re.findall(r"<video\b|<iframe\b", p))
         labels = [plain(t) for sv in svgs for t in re.findall(r"<text\b[^>]*>(.*?)</text>", sv, re.S)]
         labels = [t for t in labels if t]
         vbw = [float(m) for sv in svgs for m in re.findall(r'viewBox="[\d.\-]+ [\d.\-]+ ([\d.]+) [\d.]+"', sv[:400])]
@@ -58,12 +58,13 @@ def audit(p: Path, show_all: bool) -> str:
     s = p.read_text(encoding="utf-8", errors="ignore")
     svg, img = len(re.findall(r"<svg\b", s)), len(re.findall(r"<img\b", s))
     svg -= len(re.findall(r'<svg width="0" height="0"', s))
+    vid = len(re.findall(r"<video\b|<iframe\b[^>]*(?:youtube|vimeo)", s))
     tbl, det = len(re.findall(r"<table\b", s)), len(re.findall(r"<details\b", s))
     t = re.sub(r"<(script|style|svg)\b.*?</\1>|<details\b.*?</details>|<[^>]+>", "", s, flags=re.S | re.I)
     n = len(re.sub(r"\s+", "", t))
-    per = n // max(1, svg + img)
+    per = n // max(1, svg + img + vid)
     v = "통과" if per <= 250 else "주의" if per <= 600 else "다시 쓰기"
-    out = [f"{len(s) // 1024:>6}KB 글자{n:>7} svg{svg:>4} img{img:>4} 표{tbl:>4} 접기{det:>3} 그림당{per:>6} {v:<5} {p.name}"]
+    out = [f"{len(s) // 1024:>6}KB 글자{n:>7} svg{svg:>4} img{img:>4} 영상{vid:>3} 표{tbl:>4} 접기{det:>3} 그림당{per:>6} {v:<5} {p.name}"]
     rows = list(sections(s))
     bad = [r for r in rows if r[6]]
     out.append(f"  절 {len(rows)}개 중 그림 안 글자 한도 넘은 절 {len(bad)}개"

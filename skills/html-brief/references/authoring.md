@@ -32,6 +32,16 @@
   `<figure class="fig img"><img src="_img/파일.jpg" alt="설명" loading="lazy"><figcaption>캡션. 출처: <a href="페이지URL">사이트명</a></figcaption></figure>`
   나란히: `<figure class="fig img"><div class="imgrow"><img …><img …></div><figcaption>…</figcaption></figure>`
   우리 실측 데이터가 있으면 PDF·PPT 속 그림을 오려 쓰지 말고 원본 데이터로 다시 그린다.
+- 매체를 고루 쓴다. 도식(SVG)만, 사진만으로 채우지 않는다.
+  - 움직임이 핵심인 것(로봇 데모, 주행·내비게이션, 조작, 제조 공정, 제품 출시 영상, 시뮬레이션)은 공식 영상 1개가 사진 여러 장보다 낫다. 제품·로봇·장비·현장이 나오는 팩은 장 3개마다 영상 1개 이상, 브리프는 1개 이상.
+  - 영상은 제조사·연구실·학회 공식 채널(YouTube·Vimeo·프로젝트 페이지 mp4)만 쓴다. 볼 장면의 시작·끝 초를 잡고, 캡션에 "몇 초부터 무엇을 보라"를 쓴다.
+    YouTube: `<figure class="fig vid"><div class="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/ID?start=12&end=40&rel=0" title="설명" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><figcaption>설명 (12초부터). 출처: <a href="페이지URL">사이트명</a></figcaption></figure>`
+    짧은 mp4(직링크·gif): fetch_images.py가 잘라서 `_media/V*.mp4`로 만든다 → `<figure class="fig vid"><video src="_media/V….mp4" poster="_media/V….jpg" controls muted loop playsinline preload="metadata"></video><figcaption>…</figcaption></figure>`
+    나란히 비교(전후·두 방식): `<div class="vidrow">` 안에 두 개.
+  - 조사 단계에서 `_raw/<갈래>.md` 끝에 `## 영상 후보` 절을 받는다. 줄 형식 `- 영상URL — 페이지URL — 설명 — 시작초-끝초`. `uv run $S/fetch_images.py <폴더>`가 사진과 함께 처리하고, 붙여 넣을 조각을 `_media/SNIPPETS.html`에 남긴다.
+  - YouTube 임베드는 WIM Reader(http://127.0.0.1:8770)나 웹 서버로 열 때 재생된다. file://로 바로 열면 YouTube가 출처를 몰라 '오류 153'을 낸다.
+  - YouTube 영상은 내려받지 않는다(약관). 임베드만 하고, 인터넷이 없으면 안 보인다는 점을 감안해 핵심 장면은 사진·도식으로도 남긴다.
+  - 그 밖의 매체: 실측 데이터는 SVG 차트로 다시 그리고, 지도·배치는 지도형 SVG, 원문 문서가 핵심이면 원문 페이지 사진(캡처)을 쓴다.
 - 용어: 장 끝에 칩 `<div class="chips"><span><b>OEE</b> 설비종합효율</span>…</div>`(8~15개). 용어가 이해의 핵심인 학습 팩이면 칩 대신 용어마다 절 하나(정의 한 문장 + 그림 + 이 문서에서의 쓰임 + 비유)를 준다.
 - 강조 카드: `card warn`(주의·반증), `card ask`(결정 전에 확인할 질문), `card kr`(지역·국가 관점), `card own`(우리 팀·작성자 관점). 장당 합쳐 3개 이하.
 - 장 맨 끝: `<h2 id="pNN-src">출처</h2><ul class="src"><li><a href="URL">제목</a> (등급 A/B/C)</li>…</ul>`. 사진 출처도 여기.

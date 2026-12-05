@@ -13,7 +13,7 @@ The difference between HTML pages readers accept and pages they send back is pro
 
 1. 그림이 본문이다. 절마다 SVG나 사진 1개 이상, 그림당 글자 250 이하. 세부는 `<details>`로 접는다.
    그림 안 라벨도 센다: 절 글자 합계(그림 밖+그림 안) 700 이하, 그림당 라벨 300자·25개 이하, 라벨은 s-t(14), viewBox 폭 880.
-2. 사물·현장·제품·장소가 나오면 웹 사진을 넣는다. 결정용 문서(출장·운송·구매)는 시나리오마다 총액 띠, 리스크, 사진, 지도 핀을 나란히 둔다.
+2. 사물·현장·제품·장소가 나오면 웹 사진을 넣고, 움직임이 핵심이면(로봇 데모·주행·조작·공정·출시 영상) 공식 영상을 넣는다. 매체를 고루: 도식만·사진만으로 채우지 않는다. 제품·로봇 팩은 장 3개마다 영상 1개 이상(YouTube·Vimeo 임베드 또는 잘라 낸 mp4, 형식은 authoring.md).
 3. 고등학생이 따라올 수준으로 쓴다. 개념 → 구조 그림 → 실제 사례 순서. 학습 팩의 용어는 칩이 아니라 절 하나씩.
 4. 팩은 언제나 한장(one-page) 판을 함께 만들고, 한장 판을 정본으로 연다.
 5. 다 만들면 묻지 않고 연다(macOS `open`, Linux `xdg-open`). 고친 뒤에도 다시 연다. 경로만 알려 주고 끝내지 않는다.
@@ -37,7 +37,7 @@ The difference between HTML pages readers accept and pages they send back is pro
 
 1. 뼈대: `uv run $S/new_pack.py <폴더> --name <파일이름> --title "<제목>" --lead "<한 문장>" [--pack]`
    폴더는 보통 `<주제>_<YYMMDD>/`. `_build/AUTHORING.md`에 독자, 요청 원문, 결론 한 줄, 장 목록을 채운다. 팩은 `_build/pack.json`의 parts(부 이름, 시작 장, 끝 장)를 고친다.
-2. 조사: 장(또는 갈래)마다 에이전트를 병렬로 띄워 `_raw/<갈래>.md`에 근거·수치·출처 URL을 쓰게 한다. 사진이 필요하면 `## 이미지 후보` 절에 `- 이미지URL — 페이지URL — 설명` 줄을 받고 `uv run $S/fetch_images.py <폴더>`로 `_img/`에 내려받는다. 결과는 생기는 대로 파일에 붙인다.
+2. 조사: 장(또는 갈래)마다 에이전트를 병렬로 띄워 `_raw/<갈래>.md`에 근거·수치·출처 URL을 쓰게 한다. 사진이 필요하면 `## 이미지 후보` 절에 `- 이미지URL — 페이지URL — 설명` 줄을, 영상은 `## 영상 후보` 절에 `- 영상URL — 페이지URL — 설명 — 시작초-끝초` 줄을 받고 `uv run $S/fetch_images.py <폴더>`로 `_img/`에 내려받는다. 결과는 생기는 대로 파일에 붙인다.
 3. 작성: 장마다 작성 에이전트에게 `references/authoring.md`, `_build/AUTHORING.md`, 해당 `_raw` 파일을 읽히고 `_build/pages/NN_slug.html` 조각을 쓰게 한다. 브리프면 직접 쓴다. 조사가 길면 뼈대 판을 먼저 빌드·오픈하고 장이 채워질 때마다 다시 빌드한다.
 4. 검사: `uv run $S/check.py <폴더>`. 오류 0이 될 때까지 고친다. 경고 중 "근거 없는 숫자"와 "글자가 그림 밖"은 반드시 본다.
 5. 빌드: `uv run $S/build.py <폴더>`. 마지막 줄 `정본 …`이 열 파일이다.

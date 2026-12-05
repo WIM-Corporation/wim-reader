@@ -88,6 +88,10 @@ svg text{font-family:inherit}
 .s-us{fill:var(--us-soft);stroke:var(--us);stroke-width:2}.s-us-line{stroke:var(--us);stroke-width:2.2;fill:none}.s-f-us{fill:var(--us)}.s-tus{fill:var(--us);font-size:14px;font-weight:700}
 .s-cn{fill:var(--cn-soft);stroke:var(--cn);stroke-width:2}.s-cn-line{stroke:var(--cn);stroke-width:2.2;fill:none}.s-f-cn{fill:var(--cn)}.s-tcn{fill:var(--cn);font-size:14px;font-weight:700}
 figure.img img{display:block;width:100%;max-height:520px;object-fit:contain;border-radius:8px;background:var(--box)}
+figure.vid .vwrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000}
+figure.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+figure.vid video{display:block;width:100%;max-height:560px;border-radius:8px;background:#000}
+.vidrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
 .imgrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.imgrow img{max-height:300px;object-fit:cover;height:240px}
 .card.ask{border-color:var(--acc);background:var(--acc-soft)}.card.kr{border-color:var(--kr);background:var(--kr-soft)}
 @media (max-width:700px){nav.toc{columns:1}}

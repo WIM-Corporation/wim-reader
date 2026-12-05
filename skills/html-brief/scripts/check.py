@@ -100,6 +100,13 @@ def check(root: Path, path: Path, corp: str | None, min_svg: int) -> int:
                  if len(n.replace(",", "")) >= 3 and n.replace(",", "") not in corp}
         if unsup:
             warns.append(f"근거 없는 숫자 {len(unsup)}개: {' '.join(sorted(unsup)[:20])}")
+    # 영상: iframe은 YouTube(nocookie)·Vimeo 임베드만, <video>는 로컬 _media 파일이 있어야 한다
+    for m in re.finditer(r'<iframe\b[^>]*src="([^"]+)"', src):
+        if not re.match(r"https://(www\.youtube-nocookie\.com|www\.youtube\.com|player\.vimeo\.com)/", m.group(1)):
+            errs.append(f"iframe은 YouTube·Vimeo 임베드만: {m.group(1)[:60]}")
+    for m in re.finditer(r'<video\b[^>]*src="([^"]+)"', src):
+        if not m.group(1).startswith("http") and not (root / m.group(1)).exists():
+            errs.append(f"video 경로 없음 {m.group(1)}")
     for m in re.finditer(r'<img\b[^>]*src="([^"]+)"', src):
         if not m.group(1).startswith(("http", "data:")) and not (root / m.group(1)).exists():
             errs.append(f"img 경로 없음 {m.group(1)}")
@@ -112,7 +119,7 @@ def check(root: Path, path: Path, corp: str | None, min_svg: int) -> int:
         hd = re.sub(r"<[^>]+>", "", re.search(r"<h2\b.*?</h2>", s, re.S).group(0))
         if hd.strip() in ("출처", "용어", "부록") or 'id="' in s[:80] and "-src" in s[:80]:
             continue
-        if not re.search(r"<svg\b|<img\b", s):
+        if not re.search(r"<svg\b|<img\b|<video\b|<iframe\b", s):
             errs.append(f"그림 없는 절: {hd[:30]}")
         lab = sum(len(re.sub(r"\s+", "", re.sub(r"<[^>]+>", "", t))) for t in re.findall(r"<text\b[^>]*>(.*?)</text>", s, re.S))
         out = len(re.sub(r"\s+", "", re.sub(r"<svg\b.*?</svg>|<details\b.*?</details>|<[^>]+>", "", s, flags=re.S)))
@@ -124,9 +131,16 @@ def check(root: Path, path: Path, corp: str | None, min_svg: int) -> int:
         if dt > 800:
             warns.append(f"접힌 글 {dt} (절당 800 이하): {hd[:24]}")
     nimg = len(re.findall(r"<img\b", src))
+    nvid = len(re.findall(r"<video\b|<iframe\b", src))
     text = len(re.sub(r"\s+", "", re.sub(r"<svg\b.*?</svg>|<details\b.*?</details>|<[^>]+>", "", src, flags=re.S)))
-    per = text // max(1, len(svgs) + nimg)
-    print(f"{path.name}: h2 {len(secs)}, svg {len(svgs)}, img {nimg}, 그림 밖 글자 {text}, 그림당 {per}")
+    per = text // max(1, len(svgs) + nimg + nvid)
+    print(f"{path.name}: h2 {len(secs)}, svg {len(svgs)}, img {nimg}, 영상 {nvid}, 그림 밖 글자 {text}, 그림당 {per}")
+    # 매체를 고루: 도식만 있거나 사진만 있으면 알린다(제품·장비·로봇·현장·데모가 나오면 공식 영상 한 개가 사진 여러 장보다 낫다)
+    physical = re.search(r"로봇|장비|제품|현장|공장|데모|시연|드론|차량|팔|그리퍼|robot|demo|factory", re.sub(r"<[^>]+>", " ", src), re.I)
+    if physical and nimg + nvid == 0 and len(secs) >= 3:
+        warns.append("매체가 SVG뿐: 제품·장비·현장이 나오면 사진 2~4장과 공식 영상 1개를 넣는다(_raw의 '## 이미지 후보'·'## 영상 후보' → fetch_images.py)")
+    elif physical and nimg >= 3 and nvid == 0:
+        warns.append(f"사진 {nimg}장·영상 0: 움직임이 핵심이면(데모·주행·조작) 공식 영상 1개를 넣는다('## 영상 후보')")
     if per > 1000:
         errs.append(f"그림당 글자 {per} (1000 초과: 글을 그림 라벨·<details>로 옮긴다)")
     elif per > 600:
@@ -145,7 +159,7 @@ def check(root: Path, path: Path, corp: str | None, min_svg: int) -> int:
 
 
 def main() -> None:
-    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
     root = Path(sys.argv[1]).resolve()
     files = [Path(a).resolve() for a in sys.argv[2:]] or sorted((root / "_build" / "pages").glob("[0-9][0-9]_*.html"))
